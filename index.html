@@ -483,6 +483,17 @@
 
     /* Roaming Nordic Architectural Cat Mascot */
     .atlas-cat {
+      --cat-fur: #ffffff;
+      --cat-ear-in: #a7e9e0;
+      --cat-paw: #ffffff;
+      --cat-tail: #0c1b1d;
+      --cat-tail-hi: #ffffff;
+      --cat-outline: #0c1b1d;
+      --cat-eye-bg: #e6f7f4;
+      --cat-pupil: #0c1b1d;
+      --cat-collar: #0f766e;
+      --cat-whisker: #7c9895;
+
       position: absolute;
       left: 0;
       top: 0;
@@ -495,6 +506,70 @@
       margin-left: -31px;
       margin-top: -45px;
     }
+
+    /* 5 Vector Coat Themes (Nordic palette) */
+    .atlas-cat[data-coat="tabby"] {
+      --cat-fur: #e6eceb;
+      --cat-ear-in: #d2e4e1;
+      --cat-paw: #f4f7f6;
+      --cat-tail: #4d6366;
+      --cat-tail-hi: #e6eceb;
+    }
+    .atlas-cat[data-coat="calico"] {
+      --cat-fur: #ffffff;
+      --cat-ear-in: #f5d2be;
+      --cat-paw: #ffffff;
+      --cat-tail: #253639;
+      --cat-tail-hi: #e8a87c;
+    }
+    .atlas-cat[data-coat="tuxedo"] {
+      --cat-fur: #1e2d30;
+      --cat-ear-in: #4f6b6f;
+      --cat-paw: #ffffff;
+      --cat-tail: #152225;
+      --cat-tail-hi: #ffffff;
+      --cat-eye-bg: #ccfbf1;
+      --cat-whisker: #9db6b4;
+    }
+    .atlas-cat[data-coat="ginger"] {
+      --cat-fur: #fae2c6;
+      --cat-ear-in: #f3ba8c;
+      --cat-paw: #fff3e4;
+      --cat-tail: #c9773b;
+      --cat-tail-hi: #fae2c6;
+      --cat-eye-bg: #eef7f5;
+    }
+
+    .cat-coat-layer { opacity: 0; transition: opacity 220ms ease; }
+    .atlas-cat[data-coat="tabby"] .cat-coat-tabby,
+    .atlas-cat[data-coat="calico"] .cat-coat-calico,
+    .atlas-cat[data-coat="tuxedo"] .cat-coat-tuxedo,
+    .atlas-cat[data-coat="ginger"] .cat-coat-ginger {
+      opacity: 1;
+    }
+
+    /* Milestone Emblems (5 / 12 / 25 visited tracks) */
+    .cat-ms-star, .cat-ms-scarf, .cat-ms-crown {
+      opacity: 0;
+      transition: opacity 260ms ease, transform 280ms var(--ease-expo);
+    }
+    .atlas-cat[data-milestone="1"] .cat-ms-charm-base,
+    .atlas-cat[data-milestone="2"] .cat-ms-charm-base,
+    .atlas-cat[data-milestone="3"] .cat-ms-charm-base { opacity: 0; }
+    .atlas-cat[data-milestone="1"] .cat-ms-star,
+    .atlas-cat[data-milestone="2"] .cat-ms-star,
+    .atlas-cat[data-milestone="3"] .cat-ms-star { opacity: 1; }
+    .atlas-cat[data-milestone="2"] .cat-ms-scarf,
+    .atlas-cat[data-milestone="3"] .cat-ms-scarf { opacity: 1; }
+    .atlas-cat[data-milestone="3"] .cat-ms-crown {
+      opacity: 1;
+      animation: crownFloat 2.8s ease-in-out infinite;
+    }
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-1.8px); }
+    }
+
     .cat-shadow {
       position: absolute;
       left: 50%;
@@ -530,7 +605,8 @@
       transition: opacity 220ms ease;
     }
     .atlas-cat.is-purring .cat-blush,
-    .atlas-cat.is-happy .cat-blush { opacity: 0.72; }
+    .atlas-cat.is-happy .cat-blush,
+    .atlas-cat.is-grooming .cat-blush { opacity: 0.72; }
 
     .cat-svg { width: 100%; height: 100%; overflow: visible; }
     .cat-body-group {
@@ -541,6 +617,12 @@
       0%, 100% { transform: scaleY(1); }
       50% { transform: scaleY(1.03); }
     }
+
+    /* Expressive tail: upright sway vs curious '?' perk vs curled nap wrap */
+    .cat-tail-pose {
+      transform-origin: 18px 39px;
+      transition: transform 240ms var(--ease-expo), opacity 220ms ease;
+    }
     .cat-tail {
       transform-origin: 18px 39px;
       animation: tailSway 3.1s ease-in-out infinite;
@@ -549,9 +631,28 @@
       0%, 100% { transform: rotate(-7deg); }
       50% { transform: rotate(11deg); }
     }
-    .atlas-cat.is-excited .cat-tail {
-      animation-duration: 0.75s;
+    .atlas-cat.is-alert .cat-tail-pose {
+      transform: rotate(22deg) translateY(-1.5px) scaleY(1.06);
     }
+    .atlas-cat.is-excited .cat-tail {
+      animation-duration: 0.72s;
+    }
+    .atlas-cat.is-gliding .cat-tail-pose {
+      transform: rotate(-18deg) scaleX(1.08);
+    }
+    .atlas-cat.is-gliding .cat-tail {
+      animation-duration: 0.42s;
+    }
+    .atlas-cat.is-annoyed .cat-tail {
+      animation-duration: 0.34s;
+    }
+    .cat-tail-sleep {
+      opacity: 0;
+      transition: opacity 260ms ease;
+    }
+    .atlas-cat.is-sleeping .cat-tail-pose { opacity: 0; }
+    .atlas-cat.is-sleeping .cat-tail-sleep { opacity: 1; }
+
     .cat-ear-l, .cat-ear-r {
       transition: transform 180ms var(--ease-expo);
     }
@@ -578,6 +679,34 @@
       100% { transform: scale(1, 1); }
     }
 
+    /* Grooming (lick paw & wash face) */
+    .cat-paw-l, .cat-paw-r {
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 220ms var(--ease-expo);
+    }
+    .atlas-cat.is-grooming .cat-eye-open { opacity: 0; }
+    .atlas-cat.is-grooming .cat-eye-happy { opacity: 1; }
+    .atlas-cat.is-grooming .cat-head-group {
+      animation: catGroomHead 1.85s ease-in-out;
+    }
+    .atlas-cat.is-grooming .cat-paw-r {
+      animation: catGroomPaw 1.85s ease-in-out;
+    }
+    @keyframes catGroomHead {
+      0%, 100% { transform: rotate(0deg) translateY(0); }
+      20%, 80% { transform: rotate(-7deg) translateY(1.2px); }
+      45%, 65% { transform: rotate(-10deg) translateY(1.8px); }
+    }
+    @keyframes catGroomPaw {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      18% { transform: translate(-2px, -14px) rotate(-26deg); }
+      34% { transform: translate(1px, -18px) rotate(-14deg); }
+      50% { transform: translate(-2.5px, -13px) rotate(-30deg); }
+      66% { transform: translate(1px, -18px) rotate(-14deg); }
+      82% { transform: translate(-1.5px, -12px) rotate(-22deg); }
+    }
+
     .cat-eye-lid {
       transform-origin: center;
       transform-box: fill-box;
@@ -591,11 +720,24 @@
     .atlas-cat.is-happy .cat-eye-happy { opacity: 1; }
     .cat-eye-happy { opacity: 0; transition: opacity 150ms ease; }
     .cat-eye-open { transition: opacity 150ms ease; }
+    .cat-eye-annoyed { opacity: 0; transition: opacity 150ms ease; }
+    .atlas-cat.is-annoyed .cat-eye-open,
+    .atlas-cat.is-annoyed .cat-eye-happy { opacity: 0; }
+    .atlas-cat.is-annoyed .cat-eye-annoyed { opacity: 1; }
+    .atlas-cat.is-annoyed .cat-ear-l { transform: rotate(-26deg) translateY(2px); }
+    .atlas-cat.is-annoyed .cat-ear-r { transform: rotate(26deg) translateY(2px); }
 
     .atlas-cat.is-jumping .cat-body-group {
       animation: none;
       transform: scaleY(1.1) scaleX(0.92);
     }
+    .atlas-cat.is-gliding .cat-body-group {
+      animation: none;
+      transform: scale(1.08, 0.9) translateY(1px);
+    }
+    .atlas-cat.is-gliding .cat-paw-l { transform: translate(-2px, 1px) rotate(-16deg); }
+    .atlas-cat.is-gliding .cat-paw-r { transform: translate(2px, 1px) rotate(16deg); }
+
     .atlas-cat.is-landing .cat-body-group {
       animation: none;
       transform: scaleY(0.86) scaleX(1.12);
@@ -626,8 +768,34 @@
       0%, 100% { transform: translateY(2px) rotate(-10deg); }
       50% { transform: translateY(5px) rotate(12deg); }
     }
-    .atlas-cat.is-held .cat-ear-l { transform: rotate(-16deg) translateY(1px); }
-    .atlas-cat.is-held .cat-ear-r { transform: rotate(16deg) translateY(1px); }
+    .atlas-cat.is-held:not(.is-annoyed) .cat-ear-l { transform: rotate(-16deg) translateY(1px); }
+    .atlas-cat.is-held:not(.is-annoyed) .cat-ear-r { transform: rotate(16deg) translateY(1px); }
+
+    /* Wire-glide trail sparks */
+    .glide-spark {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      margin-left: -3px;
+      margin-top: -3px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 8px rgba(15, 118, 110, 0.55);
+      pointer-events: none;
+      animation: glideSparkFade 0.48s ease-out forwards;
+    }
+    @keyframes glideSparkFade {
+      0% { opacity: 0.9; transform: scale(1); }
+      100% { opacity: 0; transform: scale(0.2); }
+    }
+    .edge-trace.is-cat-surf {
+      opacity: 0.9;
+      stroke-dashoffset: 0 !important;
+      stroke-width: 2.35;
+    }
+    .edge-glow.is-cat-surf {
+      opacity: 0.22;
+    }
 
     /* Domain accessories (ultra-clean minimal Nordic vector) */
     .cat-acc { opacity: 0; transition: opacity 220ms ease, transform 240ms var(--ease-expo); transform: translateY(-3px); }
@@ -761,7 +929,7 @@
       100% { opacity: 0; transform: translate(0, -10px) rotate(0deg) scale(0.4); }
     }
 
-    /* Extra dock controls (Sound toggle + separator) */
+    /* Extra dock controls (Coat swatch + Sound toggle + separator) */
     .dock-sep {
       width: 1px;
       height: 18px;
@@ -772,12 +940,111 @@
       background: var(--accent);
       color: #ffffff;
     }
+    .coat-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .coat-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .coat-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      background: #ffffff;
+      flex: 0 0 auto;
+    }
+    .coat-popover {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 10px);
+      width: 214px;
+      padding: 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      box-shadow: var(--dossier-shadow);
+      opacity: 0;
+      transform: translateY(6px) scale(0.97);
+      pointer-events: none;
+      transition: opacity 180ms ease, transform 220ms var(--ease-expo);
+      z-index: 45;
+    }
+    .coat-popover.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .coat-pop-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      padding-bottom: 7px;
+      margin-bottom: 7px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .coat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .coat-opt {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid transparent;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      cursor: pointer;
+      text-align: left;
+      transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+    }
+    .coat-opt:hover { background: var(--surface-subtle); color: var(--ink); }
+    .coat-opt[aria-checked="true"] {
+      background: var(--accent-soft);
+      border-color: color-mix(in oklch, var(--accent) 32%, transparent);
+      color: #0b4f4a;
+    }
+    .coat-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1.5px solid var(--ink);
+      flex: 0 0 auto;
+    }
+    .coat-pop-foot {
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border-soft);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+    .coat-pop-foot strong { color: var(--accent); font-weight: 700; }
 
     .cat-bubble {
+      --bubble-shift: 0px;
       position: absolute;
       left: 50%;
       bottom: calc(100% + 4px);
-      transform: translateX(-50%) translateY(6px);
+      transform: translateX(calc(-50% + var(--bubble-shift))) translateY(6px);
       padding: 4px 10px;
       border-radius: 999px;
       background: var(--ink);
@@ -793,26 +1060,43 @@
     }
     .cat-bubble.is-visible {
       opacity: 1;
-      transform: translateX(-50%) translateY(0);
+      transform: translateX(calc(-50% + var(--bubble-shift))) translateY(0);
     }
     .cat-bubble::after {
       content: "";
       position: absolute;
       top: 100%;
-      left: 50%;
+      left: calc(50% - var(--bubble-shift));
       margin-left: -4px;
       border: 4px solid transparent;
       border-top-color: var(--ink);
     }
+    .cat-bubble.is-below {
+      bottom: auto;
+      top: calc(100% + 6px);
+      transform: translateX(calc(-50% + var(--bubble-shift))) translateY(-6px);
+    }
+    .cat-bubble.is-below.is-visible {
+      transform: translateX(calc(-50% + var(--bubble-shift))) translateY(0);
+    }
+    .cat-bubble.is-below::after {
+      top: auto;
+      bottom: 100%;
+      border-top-color: transparent;
+      border-bottom-color: var(--ink);
+    }
 
-    /* Sleepy Zzz, Purr, Backflip, Pawprints & Laser Ripple */
+    /* Curled Loaf Nap + Multi-tier Zzz, Purr, Backflip, Pawprints & Laser Ripple */
     .atlas-cat.is-sleeping .cat-body-group {
       animation: catSleepBreathe 4.6s ease-in-out infinite;
     }
     @keyframes catSleepBreathe {
-      0%, 100% { transform: scaleY(0.88) translateY(3px); }
-      50% { transform: scaleY(0.92) translateY(2px); }
+      0%, 100% { transform: scale(1.09, 0.82) translateY(4px); }
+      50% { transform: scale(1.11, 0.85) translateY(3.4px); }
     }
+    .atlas-cat.is-sleeping .cat-head-group { transform: translateY(2.2px) !important; }
+    .atlas-cat.is-sleeping .cat-paw-l { transform: translate(3px, 0.5px) scale(0.84, 0.78); }
+    .atlas-cat.is-sleeping .cat-paw-r { transform: translate(-3px, 0.5px) scale(0.84, 0.78); }
     .atlas-cat.is-sleeping .cat-eye-open { opacity: 0; }
     .atlas-cat.is-sleeping .cat-eye-sleep { opacity: 1; }
     .atlas-cat.is-sleeping .cat-tail { animation-duration: 6s; }
@@ -821,7 +1105,7 @@
     .cat-zzz {
       position: absolute;
       right: -6px;
-      top: -8px;
+      top: -6px;
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 700;
@@ -829,13 +1113,15 @@
       pointer-events: none;
       opacity: 0;
     }
-    .atlas-cat.is-sleeping .cat-zzz {
-      animation: floatZzz 2.6s ease-out infinite;
-    }
+    .cat-zzz-2 { right: -11px; top: -10px; font-size: 12px; }
+    .cat-zzz-3 { right: -2px; top: -12px; font-size: 8.5px; }
+    .atlas-cat.is-sleeping .cat-zzz-1 { animation: floatZzz 2.7s ease-out infinite; }
+    .atlas-cat.is-sleeping .cat-zzz-2 { animation: floatZzz 2.7s ease-out 0.9s infinite; }
+    .atlas-cat.is-sleeping .cat-zzz-3 { animation: floatZzz 2.7s ease-out 1.8s infinite; }
     @keyframes floatZzz {
       0% { opacity: 0; transform: translate(0, 6px) scale(0.75); }
-      30% { opacity: 0.9; }
-      100% { opacity: 0; transform: translate(10px, -16px) scale(1.1); }
+      28% { opacity: 0.92; }
+      100% { opacity: 0; transform: translate(11px, -18px) scale(1.12); }
     }
 
     .atlas-cat.is-purring .cat-body-group {
@@ -1402,6 +1688,8 @@
       .top-btn-gh { display: none; }
       .minimap { display: none; }
       .bottom-dock { left: 10px; right: 10px; bottom: 10px; }
+      .coat-label { display: none; }
+      .coat-popover { right: -44px; }
       .dossier {
         top: auto; left: 10px; right: 10px; bottom: 66px;
         width: auto; max-height: 55vh;
@@ -1511,66 +1799,158 @@
       <div id="nodes-layer"></div>
 
       <!-- Roaming Nordic Architectural Cat -->
-      <div class="atlas-cat" id="atlas-cat" role="button" tabindex="0" aria-label="Mèo kiến trúc tbh — kéo thả lên thẻ, xoa đầu hoặc bấm để khám phá" title="Kéo thả mèo lên thẻ bất kỳ · Xoa đầu · Double-click mèo để lộn vòng · Double-click nền để thả cuộn len">
+      <div class="atlas-cat" id="atlas-cat" data-coat="white" data-milestone="0" role="button" tabindex="0" aria-label="Mèo kiến trúc tbh — kéo thả lên thẻ, xoa đầu, chuột phải đổi áo hoặc bấm để khám phá" title="Kéo thả mèo lên thẻ bất kỳ · Xoa đầu · Chuột phải đổi màu lông · Double-click mèo để lộn vòng · Double-click nền để thả cuộn len">
         <div class="cat-bubble" id="cat-bubble" aria-live="polite"></div>
-        <span class="cat-zzz" aria-hidden="true">z</span>
+        <span class="cat-zzz cat-zzz-1" aria-hidden="true">z</span>
+        <span class="cat-zzz cat-zzz-2" aria-hidden="true">Z</span>
+        <span class="cat-zzz cat-zzz-3" aria-hidden="true">z</span>
         <span class="cat-shadow" id="cat-shadow" aria-hidden="true"></span>
-        <div class="cat-flip"><div class="cat-acro">
+        <div class="cat-flip"><div class="cat-acro" id="cat-acro">
           <svg class="cat-svg" viewBox="0 0 62 54" fill="none" aria-hidden="true">
+            <defs>
+              <clipPath id="cat-body-clip">
+                <path d="M 17 44 C 17 31, 21 26, 31 26 C 41 26, 45 31, 45 44 Z"/>
+              </clipPath>
+              <clipPath id="cat-head-clip">
+                <ellipse cx="31" cy="21" rx="13.5" ry="11"/>
+              </clipPath>
+            </defs>
+
             <!-- Expressive curling tail hanging over card rim -->
-            <path class="cat-tail" d="M 18 39 C 8 39, 5 49, 13 51 C 18 52, 20 47, 17 44" stroke="#0c1b1d" stroke-width="3.2" stroke-linecap="round" fill="none"/>
-            <path class="cat-tail" d="M 18 39 C 8 39, 5 49, 13 51 C 18 52, 20 47, 17 44" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" fill="none" opacity="0.35"/>
+            <g class="cat-tail-pose">
+              <g class="cat-tail">
+                <path d="M 18 39 C 8 39, 5 49, 13 51 C 18 52, 20 47, 17 44" stroke="var(--cat-tail)" stroke-width="3.4" stroke-linecap="round" fill="none"/>
+                <path d="M 18 39 C 8 39, 5 49, 13 51 C 18 52, 20 47, 17 44" stroke="var(--cat-tail-hi)" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.45"/>
+                <!-- Tabby/Ginger subtle tail rings -->
+                <g class="cat-coat-layer cat-coat-tabby cat-coat-ginger">
+                  <path d="M 12.5 40.5 L 14.5 42.5 M 8.5 45 L 11 45.8 M 11 50 L 12.6 48.2" stroke="#0c1b1d" stroke-width="1.2" stroke-linecap="round" opacity="0.42"/>
+                </g>
+                <!-- Tuxedo white tail tip -->
+                <g class="cat-coat-layer cat-coat-tuxedo">
+                  <path d="M 16.5 48.5 C 18.8 47.4, 19.2 45.6, 17 44" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+                </g>
+              </g>
+            </g>
 
             <g class="cat-body-group">
               <!-- Compact seated body -->
-              <path d="M 17 44 C 17 31, 21 26, 31 26 C 41 26, 45 31, 45 44 Z" fill="#ffffff" stroke="#0c1b1d" stroke-width="1.8" stroke-linejoin="round"/>
-              <!-- Nordic Teal architectural collar + charm -->
-              <path d="M 21.5 29.5 Q 31 33.5 40.5 29.5" stroke="#0f766e" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="31" cy="33.2" r="2.1" fill="#14b8a6" stroke="#0c1b1d" stroke-width="1"/>
+              <path d="M 17 44 C 17 31, 21 26, 31 26 C 41 26, 45 31, 45 44 Z" fill="var(--cat-fur)" stroke="var(--cat-outline)" stroke-width="1.8" stroke-linejoin="round"/>
+
+              <!-- Clipped Coat Markings on Body -->
+              <g clip-path="url(#cat-body-clip)">
+                <!-- Tabby flank stripes -->
+                <g class="cat-coat-layer cat-coat-tabby" stroke="#647b7d" stroke-width="1.6" stroke-linecap="round" opacity="0.65">
+                  <path d="M 17.5 34.5 Q 22 35.5 23.5 34.5 M 17 38.5 Q 22 39.5 24 38.5"/>
+                  <path d="M 44.5 34.5 Q 40 35.5 38.5 34.5 M 45 38.5 Q 40 39.5 38 38.5"/>
+                </g>
+                <!-- Calico warm apricot & charcoal patches -->
+                <g class="cat-coat-layer cat-coat-calico">
+                  <ellipse cx="42" cy="37" rx="7" ry="6" fill="#e8a87c"/>
+                  <ellipse cx="19" cy="40" rx="5.5" ry="5" fill="#253639"/>
+                </g>
+                <!-- Tuxedo crisp white shirt bib -->
+                <g class="cat-coat-layer cat-coat-tuxedo">
+                  <path d="M 24.5 30 L 31 44.5 L 37.5 30 Z" fill="#ffffff"/>
+                </g>
+                <!-- Ginger warm caramel stripes -->
+                <g class="cat-coat-layer cat-coat-ginger" stroke="#d8894b" stroke-width="1.6" stroke-linecap="round" opacity="0.7">
+                  <path d="M 17.5 34.5 Q 22 35.5 23.5 34.5 M 17 38.5 Q 22 39.5 24 38.5"/>
+                  <path d="M 44.5 34.5 Q 40 35.5 38.5 34.5 M 45 38.5 Q 40 39.5 38 38.5"/>
+                </g>
+              </g>
+
+              <!-- Body outline crisp re-stroke so clipped patches sit neatly inside -->
+              <path d="M 17 44 C 17 31, 21 26, 31 26 C 41 26, 45 31, 45 44 Z" fill="none" stroke="var(--cat-outline)" stroke-width="1.8" stroke-linejoin="round"/>
+
+              <!-- Milestone Tier 2: Architectural Collar Trim (12+ tracks) -->
+              <g class="cat-ms-scarf">
+                <path d="M 20.5 30.8 Q 31 35.8 41.5 30.8" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" fill="none" opacity="0.9"/>
+              </g>
+
+              <!-- Nordic Teal architectural collar + charm / Milestone Tier 1 Star (5+ tracks) -->
+              <path d="M 21.5 29.5 Q 31 33.5 40.5 29.5" stroke="var(--cat-collar)" stroke-width="3.2" stroke-linecap="round"/>
+              <circle class="cat-ms-charm-base" cx="31" cy="33.2" r="2.1" fill="#14b8a6" stroke="#0c1b1d" stroke-width="1"/>
+              <path class="cat-ms-star" d="M 31 30.3 L 32 32.5 L 34.2 33.4 L 32 34.3 L 31 36.5 L 30 34.3 L 27.8 33.4 L 30 32.5 Z" fill="#fbbf24" stroke="#0c1b1d" stroke-width="0.9" stroke-linejoin="round"/>
 
               <!-- Articulated Head Group (curious tilt + ears + eyes + blush + accessories) -->
               <g class="cat-head-group" id="cat-head">
+                <!-- Milestone Tier 3: Floating Golden Architectural Crown (25/25 tracks) -->
+                <g class="cat-ms-crown">
+                  <path d="M 25.5 6.8 L 27 2.2 L 31 4.8 L 35 2.2 L 36.5 6.8 Z" fill="#fde68a" stroke="#b45309" stroke-width="1.15" stroke-linejoin="round"/>
+                  <circle cx="31" cy="4.4" r="0.9" fill="#0f766e"/>
+                </g>
+
                 <!-- Left & Right Ears -->
                 <g class="cat-ear-l">
-                  <path d="M 18 20 L 16 7 L 27 14 Z" fill="#ffffff" stroke="#0c1b1d" stroke-width="1.8" stroke-linejoin="round"/>
-                  <path d="M 19.3 16.5 L 18.4 10.6 L 23.6 14.2 Z" fill="#a7e9e0"/>
+                  <path d="M 18 20 L 16 7 L 27 14 Z" fill="var(--cat-fur)" stroke="var(--cat-outline)" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path class="cat-coat-layer cat-coat-calico" d="M 18 20 L 16 7 L 27 14 Z" fill="#e8a87c" stroke="var(--cat-outline)" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M 19.3 16.5 L 18.4 10.6 L 23.6 14.2 Z" fill="var(--cat-ear-in)"/>
                 </g>
                 <g class="cat-ear-r">
-                  <path d="M 44 20 L 46 7 L 35 14 Z" fill="#ffffff" stroke="#0c1b1d" stroke-width="1.8" stroke-linejoin="round"/>
-                  <path d="M 42.7 16.5 L 43.6 10.6 L 38.4 14.2 Z" fill="#a7e9e0"/>
+                  <path d="M 44 20 L 46 7 L 35 14 Z" fill="var(--cat-fur)" stroke="var(--cat-outline)" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path class="cat-coat-layer cat-coat-calico" d="M 44 20 L 46 7 L 35 14 Z" fill="#253639" stroke="var(--cat-outline)" stroke-width="1.8" stroke-linejoin="round"/>
+                  <path d="M 42.7 16.5 L 43.6 10.6 L 38.4 14.2 Z" fill="var(--cat-ear-in)"/>
                 </g>
 
-                <!-- Head -->
-                <ellipse cx="31" cy="21" rx="13.5" ry="11" fill="#ffffff" stroke="#0c1b1d" stroke-width="1.8"/>
+                <!-- Head base -->
+                <ellipse cx="31" cy="21" rx="13.5" ry="11" fill="var(--cat-fur)" stroke="var(--cat-outline)" stroke-width="1.8"/>
 
-                <!-- Soft blush cheeks (appear when petted / happy) -->
+                <!-- Clipped Coat Markings on Head -->
+                <g clip-path="url(#cat-head-clip)">
+                  <!-- Tabby forehead M & cheek lines -->
+                  <g class="cat-coat-layer cat-coat-tabby" stroke="#647b7d" stroke-width="1.35" stroke-linecap="round" fill="none" opacity="0.72">
+                    <path d="M 27.4 11.2 L 28.4 15.2 M 31 10.4 L 31 15.4 M 34.6 11.2 L 33.6 15.2"/>
+                    <path d="M 18.2 19 L 20.6 19.5 M 43.8 19 L 41.4 19.5"/>
+                  </g>
+                  <!-- Calico head patches -->
+                  <g class="cat-coat-layer cat-coat-calico">
+                    <ellipse cx="21" cy="13.5" rx="7" ry="5.5" fill="#e8a87c"/>
+                    <ellipse cx="41.5" cy="14" rx="6.5" ry="5.2" fill="#253639"/>
+                  </g>
+                  <!-- Tuxedo white muzzle -->
+                  <g class="cat-coat-layer cat-coat-tuxedo">
+                    <ellipse cx="31" cy="27.2" rx="7.6" ry="5.2" fill="#ffffff"/>
+                  </g>
+                  <!-- Ginger forehead stripes -->
+                  <g class="cat-coat-layer cat-coat-ginger" stroke="#d8894b" stroke-width="1.4" stroke-linecap="round" fill="none" opacity="0.78">
+                    <path d="M 27.4 11.2 L 28.4 15.2 M 31 10.4 L 31 15.4 M 34.6 11.2 L 33.6 15.2"/>
+                    <path d="M 18.2 19 L 20.6 19.5 M 43.8 19 L 41.4 19.5"/>
+                  </g>
+                </g>
+                <ellipse cx="31" cy="21" rx="13.5" ry="11" fill="none" stroke="var(--cat-outline)" stroke-width="1.8"/>
+
+                <!-- Soft blush cheeks (appear when petted / happy / grooming) -->
                 <ellipse class="cat-blush" cx="21.2" cy="24.2" rx="2.7" ry="1.45" fill="#f9a8a8"/>
                 <ellipse class="cat-blush" cx="40.8" cy="24.2" rx="2.7" ry="1.45" fill="#f9a8a8"/>
 
                 <!-- Minimal whiskers -->
-                <path d="M 14 21.5 L 19 22.2 M 14.5 24.8 L 19.2 24.3" stroke="#7c9895" stroke-width="1.1" stroke-linecap="round"/>
-                <path d="M 48 21.5 L 43 22.2 M 47.5 24.8 L 42.8 24.3" stroke="#7c9895" stroke-width="1.1" stroke-linecap="round"/>
+                <path d="M 14 21.5 L 19 22.2 M 14.5 24.8 L 19.2 24.3" stroke="var(--cat-whisker)" stroke-width="1.1" stroke-linecap="round"/>
+                <path d="M 48 21.5 L 43 22.2 M 47.5 24.8 L 42.8 24.3" stroke="var(--cat-whisker)" stroke-width="1.1" stroke-linecap="round"/>
 
-                <!-- Eyes (tracking pupils + happy crescent + sleepy) -->
+                <!-- Eyes (tracking pupils + happy crescent + sleepy + annoyed squint) -->
                 <g class="cat-eye-open">
                   <g class="cat-eye-lid">
-                    <circle cx="25.5" cy="20.5" r="3.1" fill="#e6f7f4" stroke="#0c1b1d" stroke-width="1.2"/>
-                    <circle id="pupil-l" cx="25.5" cy="20.5" r="1.65" fill="#0c1b1d"/>
+                    <circle cx="25.5" cy="20.5" r="3.1" fill="var(--cat-eye-bg)" stroke="#0c1b1d" stroke-width="1.2"/>
+                    <circle id="pupil-l" cx="25.5" cy="20.5" r="1.65" fill="var(--cat-pupil)"/>
                     <circle cx="24.7" cy="19.6" r="0.55" fill="#ffffff"/>
                   </g>
                   <g class="cat-eye-lid">
-                    <circle cx="36.5" cy="20.5" r="3.1" fill="#e6f7f4" stroke="#0c1b1d" stroke-width="1.2"/>
-                    <circle id="pupil-r" cx="36.5" cy="20.5" r="1.65" fill="#0c1b1d"/>
+                    <circle cx="36.5" cy="20.5" r="3.1" fill="var(--cat-eye-bg)" stroke="#0c1b1d" stroke-width="1.2"/>
+                    <circle id="pupil-r" cx="36.5" cy="20.5" r="1.65" fill="var(--cat-pupil)"/>
                     <circle cx="35.7" cy="19.6" r="0.55" fill="#ffffff"/>
                   </g>
                 </g>
                 <g class="cat-eye-happy">
-                  <path d="M 22.8 21 Q 25.5 18 28.2 21" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round"/>
-                  <path d="M 33.8 21 Q 36.5 18 39.2 21" stroke="#0f766e" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M 22.8 21 Q 25.5 18 28.2 21" stroke="#14b8a6" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M 33.8 21 Q 36.5 18 39.2 21" stroke="#14b8a6" stroke-width="1.8" stroke-linecap="round"/>
                 </g>
                 <g class="cat-eye-sleep">
-                  <path d="M 22.8 20.5 Q 25.5 23 28.2 20.5" stroke="#0c1b1d" stroke-width="1.6" stroke-linecap="round"/>
-                  <path d="M 33.8 20.5 Q 36.5 23 39.2 20.5" stroke="#0c1b1d" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M 22.8 20.5 Q 25.5 23 28.2 20.5" stroke="#5b7075" stroke-width="1.6" stroke-linecap="round"/>
+                  <path d="M 33.8 20.5 Q 36.5 23 39.2 20.5" stroke="#5b7075" stroke-width="1.6" stroke-linecap="round"/>
+                </g>
+                <g class="cat-eye-annoyed">
+                  <path d="M 23.2 19 L 27.6 20.7 L 23.2 22.2" stroke="#14b8a6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M 38.8 19 L 34.4 20.7 L 38.8 22.2" stroke="#14b8a6" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
                 </g>
 
                 <!-- Tiny nose, smile & stretch yawn -->
@@ -1599,8 +1979,12 @@
               </g>
 
               <!-- Paws resting neatly over top edge of cards -->
-              <ellipse class="cat-paw-l" cx="24.5" cy="44" rx="4.2" ry="2.8" fill="#ffffff" stroke="#0c1b1d" stroke-width="1.7"/>
-              <ellipse class="cat-paw-r" cx="37.5" cy="44" rx="4.2" ry="2.8" fill="#ffffff" stroke="#0c1b1d" stroke-width="1.7"/>
+              <ellipse class="cat-paw-l" cx="24.5" cy="44" rx="4.2" ry="2.8" fill="var(--cat-paw)" stroke="var(--cat-outline)" stroke-width="1.7"/>
+              <ellipse class="cat-paw-r" cx="37.5" cy="44" rx="4.2" ry="2.8" fill="var(--cat-paw)" stroke="var(--cat-outline)" stroke-width="1.7"/>
+
+              <!-- Curled sleeping tail wrapping neatly in front during nap -->
+              <path class="cat-tail-sleep" d="M 17.5 41.5 C 18.5 46.8, 30 47.4, 41.2 44.2" stroke="var(--cat-tail)" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+              <path class="cat-tail-sleep" d="M 18.5 42.2 C 20 46.4, 30 46.9, 40.5 44.2" stroke="var(--cat-tail-hi)" stroke-width="1.15" stroke-linecap="round" fill="none" opacity="0.45"/>
             </g>
           </svg>
         </div></div>
@@ -1633,7 +2017,22 @@
 
   <!-- Bottom Camera & Audio Controls Dock -->
   <div class="bottom-dock">
-    <div class="camera-bar" aria-label="Điều khiển bản đồ và âm thanh">
+    <div class="camera-bar" aria-label="Điều khiển bản đồ, màu lông mèo và âm thanh">
+      <div class="coat-wrap" id="coat-wrap">
+        <button class="cam-btn coat-btn" type="button" id="toggle-coat" aria-expanded="false" aria-controls="coat-popover" title="Đổi màu lông mèo (hoặc chuột phải vào mèo)">
+          <span class="coat-dot" id="coat-dot" aria-hidden="true"></span>
+          <span class="coat-label" id="coat-label">Trắng</span>
+        </button>
+        <div class="coat-popover" id="coat-popover" role="dialog" aria-label="Chọn màu lông mèo">
+          <div class="coat-pop-head">
+            <span>Màu lông mèo</span>
+            <span id="coat-progress">0/25</span>
+          </div>
+          <div class="coat-list" id="coat-list" role="radiogroup" aria-label="5 bộ màu lông"></div>
+          <div class="coat-pop-foot" id="coat-milestone-note">Mốc huy hiệu: <strong>5</strong> sao · <strong>12</strong> khăn · <strong>25</strong> vương miện</div>
+        </div>
+      </div>
+      <span class="dock-sep" aria-hidden="true"></span>
       <button class="cam-btn" type="button" id="toggle-sound" aria-pressed="false" title="Bật/tắt âm thanh nhẹ">Âm: Tắt</button>
       <span class="dock-sep" aria-hidden="true"></span>
       <button class="cam-btn" type="button" id="zoom-out" aria-label="Thu nhỏ">−</button>
@@ -2161,6 +2560,7 @@
         zoomReadout.textContent = `${Math.round(cam.scale * 100)}%`;
         if (typeof onCatZoomReaction === 'function') onCatZoomReaction(cam.scale);
         if (typeof updateMinimap === 'function') updateMinimap();
+        if (typeof updateBubblePlacement === 'function') updateBubblePlacement();
       }
 
       function animateTo(tx, ty, ts) {
@@ -2385,6 +2785,7 @@
           openCmd();
         } else if (e.key === 'Escape') {
           if (cmdBackdrop.classList.contains('is-open')) closeCmd();
+          else if (typeof closeCoatPopover === 'function' && coatPopover && coatPopover.classList.contains('is-open')) closeCoatPopover();
           else if (indexDrawer.classList.contains('is-open')) {
             indexDrawer.classList.remove('is-open');
             indexToggle.setAttribute('aria-expanded', 'false');
@@ -2425,10 +2826,87 @@
       const catBubble = document.getElementById('cat-bubble');
       const catFxLayer = document.getElementById('cat-fx-layer');
       const catShadow = document.getElementById('cat-shadow');
+      const catAcro = document.getElementById('cat-acro');
       const catHead = document.getElementById('cat-head');
       const soundBtn = document.getElementById('toggle-sound');
       const pupilL = document.getElementById('pupil-l');
       const pupilR = document.getElementById('pupil-r');
+
+      // 5 Vector Coat Themes (persisted in localStorage)
+      const COAT_KEY = 'tbh_atlas_cat_coat_v1';
+      const CAT_COATS = [
+        { id: 'white',  name: 'Nordic Trắng', short: 'Trắng',   swatch: 'linear-gradient(135deg, #ffffff 55%, #a7e9e0 100%)' },
+        { id: 'tabby',  name: 'Mèo Mướp',     short: 'Mướp',    swatch: 'linear-gradient(135deg, #e6eceb 45%, #647b7d 100%)' },
+        { id: 'calico', name: 'Tam Thể',      short: 'Tam thể', swatch: 'conic-gradient(#ffffff 0 120deg, #e8a87c 120deg 240deg, #253639 240deg)' },
+        { id: 'tuxedo', name: 'Tuxedo',       short: 'Tuxedo',  swatch: 'linear-gradient(135deg, #1e2d30 58%, #ffffff 58%)' },
+        { id: 'ginger', name: 'Mèo Cam',      short: 'Cam',     swatch: 'linear-gradient(135deg, #fae2c6 50%, #d8894b 100%)' },
+      ];
+      const coatWrap = document.getElementById('coat-wrap');
+      const coatBtn = document.getElementById('toggle-coat');
+      const coatDot = document.getElementById('coat-dot');
+      const coatLabel = document.getElementById('coat-label');
+      const coatPopover = document.getElementById('coat-popover');
+      const coatList = document.getElementById('coat-list');
+      const coatProgress = document.getElementById('coat-progress');
+      const coatMilestoneNote = document.getElementById('coat-milestone-note');
+
+      let activeCoat = 'white';
+      try {
+        const savedCoat = localStorage.getItem(COAT_KEY);
+        if (CAT_COATS.some(c => c.id === savedCoat)) activeCoat = savedCoat;
+      } catch (_) {}
+
+      function applyCatCoat(coatId, announce = false) {
+        const coat = CAT_COATS.find(c => c.id === coatId) || CAT_COATS[0];
+        activeCoat = coat.id;
+        catEl.dataset.coat = coat.id;
+        coatDot.style.background = coat.swatch;
+        coatLabel.textContent = coat.short;
+        try { localStorage.setItem(COAT_KEY, coat.id); } catch (_) {}
+        coatList.querySelectorAll('.coat-opt').forEach(btn => {
+          btn.setAttribute('aria-checked', String(btn.dataset.coat === coat.id));
+        });
+        if (announce) {
+          wakeCat(false);
+          spawnHeart('✦');
+          sfxPurr();
+          catSay(`Đổi áo ${coat.name} nè!`, 2000);
+        }
+      }
+
+      function closeCoatPopover() {
+        coatPopover.classList.remove('is-open');
+        coatBtn.setAttribute('aria-expanded', 'false');
+        coatBtn.classList.remove('is-on');
+      }
+
+      CAT_COATS.forEach(coat => {
+        const opt = document.createElement('button');
+        opt.type = 'button';
+        opt.className = 'coat-opt';
+        opt.role = 'radio';
+        opt.dataset.coat = coat.id;
+        opt.setAttribute('aria-checked', String(coat.id === activeCoat));
+        opt.innerHTML = `<span class="coat-swatch" style="background:${coat.swatch}"></span><span>${coat.name}</span>`;
+        opt.addEventListener('click', (e) => {
+          e.stopPropagation();
+          applyCatCoat(coat.id, true);
+          closeCoatPopover();
+        });
+        coatList.appendChild(opt);
+      });
+
+      coatBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = coatPopover.classList.toggle('is-open');
+        coatBtn.setAttribute('aria-expanded', String(open));
+        coatBtn.classList.toggle('is-on', open);
+      });
+      document.addEventListener('pointerdown', (e) => {
+        if (coatPopover.classList.contains('is-open') && !coatWrap.contains(e.target)) {
+          closeCoatPopover();
+        }
+      });
 
       // Procedural 0KB Web Audio API studio sounds (muted by default)
       let soundOn = false;
@@ -2453,6 +2931,7 @@
         } catch (_) {}
       }
       function sfxHop() { playTone(380, 0.11, 'sine', 0.045, 620); }
+      function sfxGlide() { playTone(460, 0.16, 'sine', 0.036, 780); }
       function sfxLand() { playTone(260, 0.07, 'triangle', 0.035, 190); }
       function sfxPurr() { playTone(520, 0.07, 'sine', 0.028, 690); }
       function sfxFlip() { playTone(440, 0.16, 'sine', 0.045, 880); }
@@ -2466,22 +2945,47 @@
         if (soundOn) sfxPurr();
       });
 
-      // Track visited portals in localStorage
+      // Track visited portals + Milestone Emblems (5 / 12 / 25) in localStorage
       const VISITED_KEY = 'tbh_atlas_visited_v1';
       const visitedSet = new Set();
       try {
         JSON.parse(localStorage.getItem(VISITED_KEY) || '[]').forEach(id => visitedSet.add(id));
       } catch (_) {}
+
+      function computeMilestoneTier(count) {
+        if (count >= 25) return 3;
+        if (count >= 12) return 2;
+        if (count >= 5) return 1;
+        return 0;
+      }
+
       function syncVisitedUI() {
         nodeEls.forEach((el, id) => el.classList.toggle('is-visited', visitedSet.has(id)));
+        const n = visitedSet.size;
+        const tier = computeMilestoneTier(n);
+        catEl.dataset.milestone = String(tier);
+        coatProgress.textContent = `${n}/25`;
+        const nextMsg = tier === 3
+          ? 'Đã mở khóa <strong>Vương Miện 25/25</strong> ✦'
+          : tier === 2
+            ? `Đã có Khăn & Sao · Còn <strong>${25 - n}</strong> tập để mở Vương Miện`
+            : tier === 1
+              ? `Đã có Sao Vàng · Còn <strong>${12 - n}</strong> tập để mở Khăn Kiến Trúc`
+              : `Mốc huy hiệu: <strong>5</strong> sao · <strong>12</strong> khăn · <strong>25</strong> vương miện`;
+        coatMilestoneNote.innerHTML = nextMsg;
       }
+
       function markVisited(id) {
-        if (!id) return;
+        if (!id) return 0;
+        const prevTier = computeMilestoneTier(visitedSet.size);
         visitedSet.add(id);
         try { localStorage.setItem(VISITED_KEY, JSON.stringify([...visitedSet])); } catch (_) {}
         syncVisitedUI();
+        const nextTier = computeMilestoneTier(visitedSet.size);
+        return nextTier > prevTier ? nextTier : 0;
       }
       syncVisitedUI();
+      applyCatCoat(activeCoat, false);
 
       const catState = {
         x: 270,
@@ -2489,16 +2993,79 @@
         currentTrackId: null,
         moving: false,
         sleeping: false,
+        grooming: false,
         held: false,
         facingLeft: false,
         raf: null,
         bubbleTimer: null,
         patrolTimer: null,
+        patrolGen: 0,
+        holdAnnoyTimer: null,
+        activeSurfRec: null,
         petCount: 0,
         lastPetTs: 0,
         lastZoomToast: 0,
         lastUserAction: performance.now(),
       };
+
+      const clampCatX = (x) => Math.max(42, Math.min(WORLD_W - 42, x));
+      const clampCatY = (y) => Math.max(52, Math.min(WORLD_H - 24, y));
+
+      function resetCatMotionVisuals() {
+        if (catState.raf) { cancelAnimationFrame(catState.raf); catState.raf = null; }
+        catState.moving = false;
+        catState.grooming = false;
+        catShadow.style.transform = '';
+        catShadow.style.opacity = '';
+        catAcro.style.transform = '';
+        if (catState.activeSurfRec) {
+          catState.activeSurfRec.trace.classList.remove('is-cat-surf');
+          catState.activeSurfRec.glow.classList.remove('is-cat-surf');
+          catState.activeSurfRec = null;
+        }
+        catEl.classList.remove('is-jumping', 'is-gliding', 'is-walking', 'is-landing', 'is-grooming', 'is-stretching');
+      }
+
+      function updateBubblePlacement() {
+        const rect = viewport.getBoundingClientRect();
+        const screenX = cam.x + catState.x * cam.scale;
+        const screenY = cam.y + catState.y * cam.scale;
+        const flipBelow = catState.y < 104 || screenY < 96;
+        catBubble.classList.toggle('is-below', flipBelow);
+
+        let shift = 0;
+        const edgePad = 128;
+        if (screenX < edgePad) {
+          shift = Math.min(62, (edgePad - screenX) / Math.max(0.45, cam.scale));
+        } else if (screenX > rect.width - edgePad) {
+          shift = -Math.min(62, (screenX - (rect.width - edgePad)) / Math.max(0.45, cam.scale));
+        } else if (catState.x < 120) {
+          shift = Math.min(54, 120 - catState.x);
+        } else if (catState.x > WORLD_W - 120) {
+          shift = -Math.min(54, catState.x - (WORLD_W - 120));
+        }
+        catBubble.style.setProperty('--bubble-shift', `${shift.toFixed(0)}px`);
+      }
+
+      function spawnGlideSpark(x, y) {
+        if (reduceMotion) return;
+        const sp = document.createElement('div');
+        sp.className = 'glide-spark';
+        sp.style.left = `${x.toFixed(1)}px`;
+        sp.style.top = `${y.toFixed(1)}px`;
+        catFxLayer.appendChild(sp);
+        setTimeout(() => sp.remove(), 500);
+      }
+
+      function findEdgeBetween(idA, idB) {
+        if (!idA || !idB || idA === idB) return null;
+        for (let i = 0; i < edgeRecords.length; i++) {
+          const rec = edgeRecords[i];
+          if (rec.edge.a === idA && rec.edge.b === idB) return { rec, reverse: false };
+          if (rec.edge.b === idA && rec.edge.a === idB) return { rec, reverse: true };
+        }
+        return null;
+      }
 
       function spawnShockwave(x, y, trackId) {
         if (reduceMotion) return;
@@ -2546,6 +3113,7 @@
         catEl.style.left = `${x.toFixed(1)}px`;
         catEl.style.top = `${y.toFixed(1)}px`;
         if (typeof updateMinimapCat === 'function') updateMinimapCat();
+        if (typeof updateBubblePlacement === 'function') updateBubblePlacement();
       }
 
       function spawnPawprint(x, y, angleDeg = 0) {
@@ -2597,6 +3165,7 @@
       function catSay(msg, ms = 2500) {
         if (!msg) return;
         clearTimeout(catState.bubbleTimer);
+        updateBubblePlacement();
         catBubble.textContent = msg;
         catBubble.classList.add('is-visible');
         catState.bubbleTimer = setTimeout(() => catBubble.classList.remove('is-visible'), ms);
@@ -2609,29 +3178,35 @@
       }
 
       function stopRoutePatrol() {
+        catState.patrolGen += 1;
         clearTimeout(catState.patrolTimer);
         catState.patrolTimer = null;
       }
 
-      function startRoutePatrol(ids) {
+      function startRoutePatrol(ids, introMsg = '') {
         stopRoutePatrol();
         if (!ids || !ids.length) return;
+        const myGen = catState.patrolGen;
         let stepIdx = 0;
         const hopNext = () => {
-          if (selectedId || activeRoute === 'all') return;
+          if (myGen !== catState.patrolGen) return;
+          if (selectedId || (!customPath && activeRoute === 'all')) return;
           const t = byId.get(ids[stepIdx]);
           if (!t) return;
-          catHopToTrack(t, `${stepIdx + 1}/${ids.length} · ${t.name}`);
+          const label = (stepIdx === 0 && introMsg) ? introMsg : `${stepIdx + 1}/${ids.length} · ${t.name}`;
+          catHopToTrack(t, label);
           stepIdx += 1;
           if (stepIdx < ids.length && !reduceMotion) {
             catState.patrolTimer = setTimeout(hopNext, 1650);
+          } else {
+            catState.patrolTimer = null;
           }
         };
         hopNext();
       }
 
       function catLookAt(wx, wy, alertOn = false) {
-        if (catState.sleeping) return;
+        if (catState.sleeping || catState.grooming || catState.held) return;
         const dx = wx - catState.x;
         const dy = wy - catState.y;
         const angle = Math.atan2(dy, dx);
@@ -2651,7 +3226,7 @@
       }
 
       function catStretch() {
-        if (reduceMotion || catState.moving || catState.held || catState.sleeping) return;
+        if (reduceMotion || catState.moving || catState.held || catState.sleeping || catState.grooming) return;
         catEl.classList.remove('is-stretching');
         void catEl.offsetWidth;
         catEl.classList.add('is-stretching');
@@ -2659,10 +3234,24 @@
         setTimeout(() => catEl.classList.remove('is-stretching'), 1380);
       }
 
+      function catGroom() {
+        if (reduceMotion || catState.moving || catState.held || catState.sleeping || catState.grooming) return;
+        catState.grooming = true;
+        catHead.style.transform = '';
+        catEl.classList.remove('is-grooming');
+        void catEl.offsetWidth;
+        catEl.classList.add('is-grooming');
+        if (Math.random() < 0.55) catSay('Chải lông cho bảnh…', 1800);
+        setTimeout(() => {
+          catState.grooming = false;
+          catEl.classList.remove('is-grooming');
+        }, 1880);
+      }
+
       // Organic random single-ear flicks while calm
       if (!reduceMotion) {
         setInterval(() => {
-          if (catState.moving || catState.held || catState.sleeping) return;
+          if (catState.moving || catState.held || catState.sleeping || catState.grooming) return;
           const cls = Math.random() < 0.5 ? 'ear-flick-l' : 'ear-flick-r';
           catEl.classList.add(cls);
           setTimeout(() => catEl.classList.remove(cls), 320);
@@ -2671,8 +3260,8 @@
 
       function catHopTo(tx, ty, msg = '', trackId = null) {
         wakeCat(false);
+        resetCatMotionVisuals();
         catState.currentTrackId = trackId;
-        if (catState.raf) cancelAnimationFrame(catState.raf);
 
         const sx = catState.x;
         const sy = catState.y;
@@ -2687,6 +3276,7 @@
 
         if (reduceMotion || dist < 6) {
           placeCat(tx, ty);
+          setCatDomain(trackId);
           if (msg) catSay(msg);
           return;
         }
@@ -2696,7 +3286,7 @@
         sfxHop();
 
         catState.moving = true;
-        catEl.classList.remove('is-walking', 'is-landing');
+        catHead.style.transform = '';
         catEl.classList.add('is-jumping', 'is-excited');
 
         const dur = Math.min(760, Math.max(360, dist * 0.62));
@@ -2718,6 +3308,7 @@
           if (p < 1) {
             catState.raf = requestAnimationFrame(step);
           } else {
+            catState.raf = null;
             catState.moving = false;
             catShadow.style.transform = '';
             catShadow.style.opacity = '';
@@ -2735,10 +3326,188 @@
         catState.raf = requestAnimationFrame(step);
       }
 
+      // Wire-Surfing: glide smoothly along an existing SVG connecting edge between 2 nodes!
+      function catGlideAlongEdge(rec, reverse, toTrack, msg = '') {
+        wakeCat(false);
+        resetCatMotionVisuals();
+        catState.currentTrackId = toTrack.id;
+
+        const sx = catState.x;
+        const sy = catState.y;
+        const offsetX = toTrack.heavy ? 52 : 46;
+        const tx = toTrack.x + offsetX;
+        const ty = toTrack.y - HALF_H;
+
+        if (reduceMotion) {
+          placeCat(tx, ty);
+          setCatDomain(toTrack.id);
+          if (msg) catSay(msg);
+          return;
+        }
+
+        const pStart = rec.trace.getPointAtLength(reverse ? rec.len : 0);
+        const pEnd = rec.trace.getPointAtLength(reverse ? 0 : rec.len);
+
+        catState.moving = true;
+        catState.activeSurfRec = rec;
+        catHead.style.transform = '';
+        catEl.classList.add('is-gliding', 'is-excited');
+        rec.trace.classList.add('is-cat-surf');
+        rec.glow.classList.add('is-cat-surf');
+        sfxGlide();
+
+        const dur = Math.min(820, Math.max(460, rec.len * 1.15 + 180));
+        const t0 = performance.now();
+        let lastSparkAt = t0;
+
+        function step(now) {
+          const p = Math.min(1, (now - t0) / dur);
+          let x, y, tiltDeg = 0;
+
+          if (p < 0.14) {
+            const u = p / 0.14;
+            const e = 1 - Math.pow(1 - u, 2);
+            const hop = Math.sin(u * Math.PI) * 18;
+            x = sx + (pStart.x - sx) * e;
+            y = sy + (pStart.y - sy) * e - hop;
+            if (Math.abs(pStart.x - sx) > 6) {
+              catState.facingLeft = (pStart.x - sx) < 0;
+              catEl.classList.toggle('facing-left', catState.facingLeft);
+            }
+          } else if (p < 0.86) {
+            const u = (p - 0.14) / 0.72;
+            const e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+            const d = (reverse ? (1 - e) : e) * rec.len;
+            const dNext = reverse ? Math.max(0, d - 6) : Math.min(rec.len, d + 6);
+            const pt = rec.trace.getPointAtLength(d);
+            const pt2 = rec.trace.getPointAtLength(dNext);
+            x = pt.x;
+            y = pt.y;
+
+            const tdx = pt2.x - pt.x;
+            const tdy = pt2.y - pt.y;
+            if (Math.abs(tdx) > 0.6) {
+              catState.facingLeft = tdx < 0;
+              catEl.classList.toggle('facing-left', catState.facingLeft);
+            }
+            const rawAngle = (Math.atan2(tdy, Math.abs(tdx) + 0.01) * 180) / Math.PI;
+            tiltDeg = Math.max(-18, Math.min(18, rawAngle * 0.45));
+
+            if (now - lastSparkAt > 44) {
+              lastSparkAt = now;
+              spawnGlideSpark(x, y + 3);
+            }
+          } else {
+            const u = (p - 0.86) / 0.14;
+            const e = 1 - Math.pow(1 - u, 2);
+            const hop = Math.sin(u * Math.PI) * 20;
+            x = pEnd.x + (tx - pEnd.x) * e;
+            y = pEnd.y + (ty - pEnd.y) * e - hop;
+          }
+
+          placeCat(x, y);
+          catAcro.style.transform = tiltDeg ? `rotate(${tiltDeg.toFixed(1)}deg)` : '';
+          catShadow.style.transform = 'scale(0.55)';
+          catShadow.style.opacity = '0.22';
+
+          if (p < 1) {
+            catState.raf = requestAnimationFrame(step);
+          } else {
+            catState.raf = null;
+            catState.moving = false;
+            catAcro.style.transform = '';
+            catShadow.style.transform = '';
+            catShadow.style.opacity = '';
+            if (catState.activeSurfRec) {
+              catState.activeSurfRec.trace.classList.remove('is-cat-surf');
+              catState.activeSurfRec.glow.classList.remove('is-cat-surf');
+              catState.activeSurfRec = null;
+            }
+            catEl.classList.remove('is-gliding');
+            catEl.classList.add('is-landing', 'is-happy');
+            setCatDomain(toTrack.id);
+            spawnShockwave(tx, ty + 4, toTrack.id);
+            sfxLand();
+            if (msg) catSay(msg);
+            setTimeout(() => catEl.classList.remove('is-landing'), 170);
+            setTimeout(() => catEl.classList.remove('is-happy', 'is-excited'), 1050);
+          }
+        }
+        catState.raf = requestAnimationFrame(step);
+      }
+
+      // Soft gravity drop when released outside any card
+      function catDropGravity(startX, startY, initVx = 0) {
+        resetCatMotionVisuals();
+        setCatDomain(null);
+        catState.currentTrackId = null;
+        const clampedX = clampCatX(startX);
+        const clampedY = clampCatY(startY);
+        const floorY = clampCatY(clampedY + 38);
+
+        if (reduceMotion || floorY - clampedY < 4) {
+          placeCat(clampedX, floorY);
+          spawnShockwave(clampedX, floorY + 4, null);
+          sfxLand();
+          catSay('Hạ cánh an toàn!', 1700);
+          return;
+        }
+
+        catState.moving = true;
+        catEl.classList.add('is-jumping');
+        let x = clampedX;
+        let y = clampedY;
+        let vx = Math.max(-180, Math.min(180, initVx * 0.45));
+        let vy = 40;
+        let bounced = false;
+        let last = performance.now();
+
+        function step(now) {
+          const dt = Math.min(0.04, (now - last) / 1000);
+          last = now;
+          vy += 1280 * dt;
+          x = clampCatX(x + vx * dt);
+          y += vy * dt;
+          vx *= 0.94;
+
+          if (y >= floorY) {
+            y = floorY;
+            if (!bounced && vy > 130) {
+              bounced = true;
+              vy = -vy * 0.28;
+              vx *= 0.6;
+              sfxLand();
+            } else {
+              placeCat(x, floorY);
+              catState.raf = null;
+              catState.moving = false;
+              catShadow.style.transform = '';
+              catShadow.style.opacity = '';
+              catEl.classList.remove('is-jumping');
+              catEl.classList.add('is-landing', 'is-happy');
+              spawnShockwave(x, floorY + 4, null);
+              sfxLand();
+              catSay('Hạ cánh an toàn!', 1700);
+              setTimeout(() => catEl.classList.remove('is-landing'), 170);
+              setTimeout(() => catEl.classList.remove('is-happy'), 900);
+              return;
+            }
+          }
+
+          placeCat(x, y);
+          const lift = Math.max(0, floorY - y);
+          const sScale = Math.max(0.45, 1 - lift / 140);
+          catShadow.style.transform = `translateY(${lift.toFixed(1)}px) scale(${sScale.toFixed(2)})`;
+          catShadow.style.opacity = Math.max(0.24, sScale).toFixed(2);
+          catState.raf = requestAnimationFrame(step);
+        }
+        catState.raf = requestAnimationFrame(step);
+      }
+
       function catWalkTo(tx, ty) {
         if (reduceMotion) { placeCat(tx, ty); return; }
         wakeCat(false);
-        if (catState.raf) cancelAnimationFrame(catState.raf);
+        resetCatMotionVisuals();
         const sx = catState.x;
         const dx = tx - sx;
         if (Math.abs(dx) < 8) return;
@@ -2760,12 +3529,19 @@
             nextPaw += 0.32;
           }
           if (p < 1) catState.raf = requestAnimationFrame(step);
-          else { catState.moving = false; catEl.classList.remove('is-walking'); }
+          else { catState.raf = null; catState.moving = false; catEl.classList.remove('is-walking'); }
         }
         catState.raf = requestAnimationFrame(step);
       }
 
       function catHopToTrack(track, msg = '') {
+        if (!reduceMotion && catState.currentTrackId && catState.currentTrackId !== track.id) {
+          const edgeMatch = findEdgeBetween(catState.currentTrackId, track.id);
+          if (edgeMatch) {
+            catGlideAlongEdge(edgeMatch.rec, edgeMatch.reverse, track, msg);
+            return;
+          }
+        }
         const offsetX = track.heavy ? 52 : 46;
         catHopTo(track.x + offsetX, track.y - HALF_H, msg, track.id);
       }
@@ -2784,9 +3560,12 @@
         }
       }
 
-      // Pick-up & Drop Cat by the scruff onto ANY card!
+      // Pick-up & Drop Cat by the scruff onto ANY card (clamped + drop gravity + annoyed if held > 2.5s)!
       let catDragMoved = false;
       let dropTargetId = null;
+      let lastDragX = 0;
+      let lastDragTs = 0;
+      let dragVx = 0;
 
       function findCardAt(wx, wy) {
         for (const t of TRACKS) {
@@ -2796,32 +3575,52 @@
         return null;
       }
 
+      function clearHoldAnnoy() {
+        clearTimeout(catState.holdAnnoyTimer);
+        catState.holdAnnoyTimer = null;
+        catEl.classList.remove('is-annoyed');
+      }
+
       catEl.addEventListener('pointerdown', (e) => {
         if (e.button !== 0) return;
         e.stopPropagation();
         stopRoutePatrol();
         wakeCat(false);
-        if (catState.raf) cancelAnimationFrame(catState.raf);
-        catState.moving = false;
+        resetCatMotionVisuals();
         catState.held = true;
         catDragMoved = false;
         dropTargetId = null;
+        dragVx = 0;
+        lastDragX = catState.x;
+        lastDragTs = performance.now();
         catEl.setPointerCapture(e.pointerId);
       });
 
       catEl.addEventListener('pointermove', (e) => {
         if (catState.held) {
           const rect = viewport.getBoundingClientRect();
-          const wx = (e.clientX - rect.left - cam.x) / cam.scale;
-          const wy = (e.clientY - rect.top - cam.y) / cam.scale;
+          const wx = clampCatX((e.clientX - rect.left - cam.x) / cam.scale);
+          const wy = clampCatY((e.clientY - rect.top - cam.y) / cam.scale + 18);
           if (!catDragMoved && Math.hypot(wx - catState.x, wy - catState.y) > 8) {
             catDragMoved = true;
             catEl.classList.add('is-held');
+            catHead.style.transform = '';
             catSay('Ủa thả xuống coi!', 1800);
+            clearHoldAnnoy();
+            catState.holdAnnoyTimer = setTimeout(() => {
+              if (!catState.held) return;
+              catEl.classList.add('is-annoyed');
+              catSay('Thả xuống đi mà! >.<', 2200);
+            }, 2500);
           }
           if (catDragMoved) {
-            placeCat(wx, wy + 18);
-            const hit = findCardAt(wx, wy + 18);
+            const now = performance.now();
+            const dt = Math.max(0.012, (now - lastDragTs) / 1000);
+            dragVx = dragVx * 0.55 + ((wx - lastDragX) / dt) * 0.45;
+            lastDragX = wx;
+            lastDragTs = now;
+            placeCat(wx, wy);
+            const hit = findCardAt(wx, wy);
             dropTargetId = hit ? hit.id : null;
             nodeEls.forEach((el, id) => el.classList.toggle('is-drop-target', id === dropTargetId));
           }
@@ -2838,24 +3637,34 @@
         if (catState.petCount === 4) catSay('Grừ… thích quá ♡', 1900);
       });
 
-      catEl.addEventListener('pointerup', (e) => {
+      function releaseHeldCat(e) {
         if (!catState.held) return;
         catState.held = false;
+        clearHoldAnnoy();
         catEl.classList.remove('is-held');
         nodeEls.forEach(el => el.classList.remove('is-drop-target'));
         if (catDragMoved) {
-          e.stopPropagation();
+          if (e) e.stopPropagation();
           if (dropTargetId) {
             const target = byId.get(dropTargetId);
+            catState.currentTrackId = null;
             selectNode(target.id, false);
             catHopToTrack(target, `Tới ${target.name} rồi!`);
           } else {
-            setCatDomain(null);
-            spawnShockwave(catState.x, catState.y + 4, null);
-            sfxLand();
-            catSay('Hạ cánh an toàn!', 1700);
+            catDropGravity(catState.x, catState.y, dragVx);
           }
         }
+      }
+      catEl.addEventListener('pointerup', releaseHeldCat);
+      catEl.addEventListener('pointercancel', releaseHeldCat);
+
+      // Right-click on cat cycles quickly through the 5 vector coats
+      catEl.addEventListener('contextmenu', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const idx = CAT_COATS.findIndex(c => c.id === activeCoat);
+        const next = CAT_COATS[(idx + 1) % CAT_COATS.length];
+        applyCatCoat(next.id, true);
       });
 
       catEl.addEventListener('pointerleave', () => {
@@ -2889,10 +3698,9 @@
         customPath = found;
         refreshHighlight();
         fitWorld(true);
-        startRoutePatrol(found);
         const startName = byId.get(fromId).name;
         const endName = byId.get(toId).name;
-        catSay(`${startName} → ${endName} (${found.length} bước)`, 3200);
+        startRoutePatrol(found, `${startName} → ${endName} (${found.length} bước)`);
       }
 
       // Live Architectural Minimap (auto-shows when scale > 0.95)
@@ -3092,11 +3900,22 @@
         catEl.classList.remove('is-happy', 'is-excited');
       });
       dCta.addEventListener('click', () => {
-        if (selectedId) markVisited(selectedId);
+        const unlocked = selectedId ? markVisited(selectedId) : 0;
         spawnFishTreat();
         sfxTreat();
         catEl.classList.add('is-happy');
-        catSay(`Đã mở ${visitedSet.size}/25 tập!`, 2800);
+        if (unlocked === 3) {
+          spawnHeart('♛');
+          catSay('25/25 — Mở khóa Vương Miện! ✦', 3600);
+        } else if (unlocked === 2) {
+          spawnHeart('✦');
+          catSay('12/25 — Mở khóa Khăn Kiến Trúc! ✦', 3200);
+        } else if (unlocked === 1) {
+          spawnHeart('★');
+          catSay('5/25 — Mở khóa Huy hiệu Sao Vàng!', 3200);
+        } else {
+          catSay(`Đã mở ${visitedSet.size}/25 tập!`, 2800);
+        }
         setTimeout(() => catEl.classList.remove('is-happy'), 1400);
       });
 
@@ -3154,11 +3973,15 @@
 
           if (idleMs < 7500) return;
           const r = Math.random();
-          if (r < 0.22) {
+          if (r < 0.18) {
             catStretch();
             return;
           }
-          if (catState.currentTrackId && r < 0.58) {
+          if (r < 0.36) {
+            catGroom();
+            return;
+          }
+          if (catState.currentTrackId && r < 0.64) {
             const t = byId.get(catState.currentTrackId);
             const targetX = catState.x > t.x ? t.x - 52 : t.x + 52;
             catWalkTo(targetX, t.y - HALF_H);
