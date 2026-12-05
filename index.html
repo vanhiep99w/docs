@@ -455,14 +455,13 @@
       transform: scale(1.2);
     }
 
-    /* Traveling Comet Signal Packets (60fps JS-driven along real SVG curves) */
+    /* One-shot route signals, driven by the browser's motion path */
     .packet-group {
       opacity: 0;
-      transition: opacity 260ms ease;
       pointer-events: none;
+      transform-box: view-box;
+      offset-anchor: 0px 0px;
     }
-    .packet-group.is-ambient { opacity: 0.58; }
-    .packet-group.is-active { opacity: 1; }
     .packet-tail {
       fill: none;
       stroke: var(--accent);
@@ -1699,6 +1698,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+      .packets-group { display: none; }
     }
   </style>
 </head>
@@ -2301,7 +2301,7 @@
 
       const edgeRecords = [];
 
-      EDGES.forEach((edge, i) => {
+      EDGES.forEach(edge => {
         const a = byId.get(edge.a);
         const b = byId.get(edge.b);
         const { d, sx, sy, ex, ey } = computePortsAndPath(a, b);
@@ -2323,70 +2323,62 @@
         const pEnd = svgEl('circle', { cx: ex.toFixed(1), cy: ey.toFixed(1), r: 3.1, class: `port-terminal${edge.kind === 'cross' ? ' is-cross-port' : ''}` });
         portsGroup.append(pStart, pEnd);
 
-        // Comet light-packet (tail + soft halo + crisp core + white specular spark)
         const pkt = svgEl('g', { class: 'packet-group' });
-        const tail = svgEl('path', { class: 'packet-tail', d: '' });
-        const halo = svgEl('circle', { class: 'packet-halo', r: 7 });
-        const core = svgEl('circle', { class: 'packet-core', r: 3.1 });
-        const spark = svgEl('circle', { class: 'packet-spark', r: 1.2 });
-        pkt.append(tail, halo, core, spark);
+        pkt.style.offsetPath = `path("${d}")`;
+        pkt.append(
+          svgEl('path', { class: 'packet-tail', d: 'M -22 0 H 0' }),
+          svgEl('circle', { class: 'packet-halo', r: 7 }),
+          svgEl('circle', { class: 'packet-core', r: 3.1 }),
+          svgEl('circle', { class: 'packet-spark', cx: 0.8, cy: -0.8, r: 1.2 }),
+        );
         packetsGroup.appendChild(pkt);
-
-        const isAmbient = edge.kind === 'backbone';
-        if (isAmbient) pkt.classList.add('is-ambient');
-
-        edgeRecords.push({
-          edge, rail, glow, trace, len, pStart, pEnd,
-          pkt, tail, halo, core, spark,
-          isAmbient,
-          mode: isAmbient ? 'ambient' : 'off',
-          phase: (i * 0.37) % 1,
-          speedMul: 0.85 + (i % 4) * 0.1,
-          routeOrder: 0,
-        });
+        edgeRecords.push({ edge, rail, glow, trace, len, pStart, pEnd, pkt });
       });
 
-      // Smooth 60fps comet packet engine (pauses automatically for prefers-reduced-motion)
-      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let lastTs = performance.now();
+      const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const reduceMotion = motionPreference.matches;
+      const routePackets = new Set();
 
-      function tickPackets(now) {
-        const dt = Math.min(0.05, (now - lastTs) / 1000);
-        lastTs = now;
-
-        for (let i = 0; i < edgeRecords.length; i++) {
-          const rec = edgeRecords[i];
-          if (rec.mode === 'off') continue;
-
-          const baseSpeed = rec.mode === 'ambient' ? 0.17 * rec.speedMul : (rec.mode === 'route' ? 0.42 : 0.52);
-          rec.phase = (rec.phase + dt * baseSpeed) % 1;
-
-          // Gentle ease-in-out glide along the curve
-          const t = rec.phase;
-          const dist = t * rec.len;
-          const head = rec.trace.getPointAtLength(dist);
-          const tailLen = rec.mode === 'ambient' ? 20 : 30;
-          const midDist = Math.max(0, dist - tailLen * 0.5);
-          const backDist = Math.max(0, dist - tailLen);
-          const mid = rec.trace.getPointAtLength(midDist);
-          const back = rec.trace.getPointAtLength(backDist);
-
-          rec.halo.setAttribute('cx', head.x.toFixed(1));
-          rec.halo.setAttribute('cy', head.y.toFixed(1));
-          rec.core.setAttribute('cx', head.x.toFixed(1));
-          rec.core.setAttribute('cy', head.y.toFixed(1));
-          rec.spark.setAttribute('cx', head.x.toFixed(1));
-          rec.spark.setAttribute('cy', head.y.toFixed(1));
-          rec.tail.setAttribute('d', `M ${back.x.toFixed(1)} ${back.y.toFixed(1)} Q ${mid.x.toFixed(1)} ${mid.y.toFixed(1)} ${head.x.toFixed(1)} ${head.y.toFixed(1)}`);
-
-          // Soft fade-in at port departure and fade-out at port arrival
-          const edgeFade = Math.min(1, t * 7, (1 - t) * 7);
-          const baseOp = rec.mode === 'ambient' ? 0.58 : 1;
-          rec.pkt.style.opacity = (baseOp * edgeFade).toFixed(3);
-        }
-        requestAnimationFrame(tickPackets);
+      function stopRoutePackets() {
+        routePackets.forEach(animation => animation.cancel());
+        routePackets.clear();
       }
-      if (!reduceMotion) requestAnimationFrame(tickPackets);
+
+      function playRoutePackets() {
+        stopRoutePackets();
+        const routeList = customPath || ROUTES[activeRoute];
+        if (!routeList || (!customPath && (selectedId || hoveredId))) return;
+        if (motionPreference.matches || document.hidden || !CSS.supports('offset-path', 'path("M 0 0 L 1 1")')) return;
+
+        const order = new Map(routeList.map((id, idx) => [id, idx]));
+        for (const { edge, len, pkt } of edgeRecords) {
+          const from = order.get(edge.a);
+          const to = order.get(edge.b);
+          if (from === undefined || to === undefined || (customPath && Math.abs(from - to) !== 1)) continue;
+
+          const forward = from < to;
+          pkt.style.offsetRotate = forward ? 'auto' : 'auto 180deg';
+          const distance = progress => `${forward ? progress : 100 - progress}%`;
+          const animation = pkt.animate([
+            { offset: 0, offsetDistance: distance(0), opacity: 0 },
+            { offset: 0.15, offsetDistance: distance(15), opacity: 1 },
+            { offset: 0.85, offsetDistance: distance(85), opacity: 1 },
+            { offset: 1, offsetDistance: distance(100), opacity: 0 },
+          ], {
+            duration: Math.max(500, Math.min(850, len * 2.5)),
+            delay: Math.min(280, Math.min(from, to) * 55),
+          });
+          routePackets.add(animation);
+          animation.addEventListener('finish', () => routePackets.delete(animation), { once: true });
+        }
+      }
+
+      motionPreference.addEventListener('change', event => {
+        if (event.matches) stopRoutePackets();
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) stopRoutePackets();
+      });
 
       const nodeEls = new Map();
       TRACKS.forEach(track => {
@@ -2423,49 +2415,28 @@
       });
 
       function setRecordVisual(rec, state) {
-        const { rail, glow, trace, len, pStart, pEnd, pkt } = rec;
+        const { rail, glow, trace, len, pStart, pEnd } = rec;
         rail.classList.remove('is-dimmed', 'is-active-rail');
         glow.classList.remove('is-active', 'is-route');
         trace.classList.remove('is-active', 'is-route');
         pStart.classList.remove('is-dimmed', 'is-active', 'is-route');
         pEnd.classList.remove('is-dimmed', 'is-active', 'is-route');
-        pkt.classList.remove('is-ambient', 'is-active');
 
-        if (state === 'idle') {
+        if (state === 'idle' || state === 'dim') {
           trace.style.strokeDashoffset = `${len.toFixed(1)}`;
-          rec.mode = rec.isAmbient ? 'ambient' : 'off';
-          if (rec.isAmbient) pkt.classList.add('is-ambient');
-          else pkt.style.opacity = '0';
+          if (state === 'dim') {
+            rail.classList.add('is-dimmed');
+            pStart.classList.add('is-dimmed');
+            pEnd.classList.add('is-dimmed');
+          }
           return;
         }
-        if (state === 'dim') {
-          rail.classList.add('is-dimmed');
-          pStart.classList.add('is-dimmed');
-          pEnd.classList.add('is-dimmed');
-          trace.style.strokeDashoffset = `${len.toFixed(1)}`;
-          rec.mode = 'off';
-          pkt.style.opacity = '0';
-          return;
-        }
-        if (state === 'active') {
-          rail.classList.add('is-active-rail');
-          glow.classList.add('is-active');
-          trace.classList.add('is-active');
-          pStart.classList.add('is-active');
-          pEnd.classList.add('is-active');
-          pkt.classList.add('is-active');
-          rec.mode = 'active';
-          return;
-        }
-        if (state === 'route') {
-          rail.classList.add('is-active-rail');
-          glow.classList.add('is-route');
-          trace.classList.add('is-route');
-          pStart.classList.add('is-route');
-          pEnd.classList.add('is-route');
-          pkt.classList.add('is-active');
-          rec.mode = 'route';
-        }
+        const cls = state === 'route' ? 'is-route' : 'is-active';
+        rail.classList.add('is-active-rail');
+        glow.classList.add(cls);
+        trace.classList.add(cls);
+        pStart.classList.add(cls);
+        pEnd.classList.add(cls);
       }
 
       function refreshHighlight() {
@@ -2489,6 +2460,7 @@
           return;
         }
 
+        stopRoutePackets();
         if (!focusId) {
           nodeEls.forEach(el => el.classList.remove('is-dimmed', 'is-neighbor', 'is-selected', 'has-step'));
           edgeRecords.forEach(rec => setRecordVisual(rec, 'idle'));
@@ -2540,6 +2512,7 @@
       }
 
       function closeDossier() {
+        stopRoutePackets();
         selectedId = null;
         customPath = null;
         dossier.classList.remove('is-open');
@@ -2675,12 +2648,12 @@
           activeRoute = (activeRoute === next && next !== 'all') ? 'all' : next;
           document.querySelectorAll('[data-route]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.route === activeRoute)));
           closeDossier();
-          refreshHighlight();
           stopRoutePatrol();
           if (activeRoute === 'all') {
             fitWorld(true);
             catHopTo(270, 32, `Toàn cảnh ${TRACKS.length} tập`);
           } else {
+            playRoutePackets();
             startRoutePatrol(ROUTES[activeRoute]);
           }
         });
@@ -3703,6 +3676,7 @@
         dossier.classList.remove('is-open');
         customPath = found;
         refreshHighlight();
+        playRoutePackets();
         fitWorld(true);
         const startName = byId.get(fromId).name;
         const endName = byId.get(toId).name;
